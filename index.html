@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>An Exploration into UWB Geofencing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <nav class="editorial-nav">
+      <div class="nav-container">
+        <a href="#" class="nav-brand">Research <em>&</em> Record</a>
+        <div class="nav-menu">
+          <a href="#overview">Overview</a>
+          <a href="#specs">Specifications</a>
+          <a href="#data">The Data</a>
+          <a href="#challenges">Challenges</a>
+          <a href="#recommendations">Forward</a>
+        </div>
+      </div>
+    </nav>
+
+    <header class="editorial-hero">
+      <div class="content-wrapper">
+        <span class="edition-label">Thesis Archive · Chapters 04 & 05</span>
+        <h1>UWB-Based Geofencing <em>for</em> <br />Autonomous Rovers</h1>
+        <p class="intro-text">
+          An inquiry into the reliability of BU01/DW1000 ranging and the
+          implementation of single‑anchor boundary enforcement — with a candid
+          examination of what failed and why.
+        </p>
+      </div>
+    </header>
+
+    <main>
+      <!-- Overview / Intent -->
+      <section id="overview" class="editorial-section">
+        <div class="content-wrapper grid-2">
+          <div class="text-block">
+            <h2 class="sub-heading">The Intent</h2>
+            <p>
+              The study set out to develop a four‑anchor UWB‑based geofencing
+              system for autonomous area coverage. While multilateration and
+              waypoint navigation were the original goals, hardware constraints
+              and missing sensory feedback forced a pivot. The focus narrowed to
+              validating single‑anchor boundary enforcement — a decision that
+              yielded a
+              <strong>100% success rate</strong> in stopping trials.
+            </p>
+            <p style="margin-top: 1.5rem">
+              This page documents both the achievements and the instructive
+              failures.
+            </p>
+          </div>
+          <div class="sidebar-stats">
+            <div class="s-stat">
+              <span>Success Rate</span><strong>100%</strong>
+              <small>10/10 trials</small>
+            </div>
+            <div class="s-stat">
+              <span>Latency</span><strong>≤125 ms</strong>
+              <small>detection to action</small>
+            </div>
+            <div class="s-stat">
+              <span>Mean Stop</span><strong>73.2 cm</strong>
+              <small>±1.9 cm horizontal</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Specification Achievement Table (from PDF) -->
+      <section id="specs" class="editorial-section beige-bg">
+        <div class="content-wrapper">
+          <h2 class="sub-heading centered">Planned vs. Achieved</h2>
+          <p class="table-caption centered">
+            A candid comparison of system specifications
+          </p>
+          <div class="minimal-table-container">
+            <table class="spec-comparison-table">
+              <thead>
+                <tr>
+                  <th>Specification</th>
+                  <th>Planned</th>
+                  <th>Achieved</th>
+                  <th>Remarks</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>UWB ranging</td>
+                  <td>4‑anchor multilateration</td>
+                  <td>Functional 4‑anchor</td>
+                  <td>Distinct addresses (0x82–0x85) resolved</td>
+                </tr>
+                <tr>
+                  <td>Position estimation</td>
+                  <td>2D (x,y) least‑squares</td>
+                  <td>Not achieved</td>
+                  <td>Gradient descent unstable without heading</td>
+                </tr>
+                <tr>
+                  <td>Geofence states</td>
+                  <td>Inside/Near/Outside buffer</td>
+                  <td>Binary stop at 2.0 m</td>
+                  <td>Simplified single‑anchor success</td>
+                </tr>
+                <tr>
+                  <td>Boundary enforcement</td>
+                  <td>Stop or redirect</td>
+                  <td>Stop at 2.0 m (10/10)</td>
+                  <td>Reliable in test scenario</td>
+                </tr>
+                <tr>
+                  <td>Coverage path planning</td>
+                  <td>Boustrophedon pattern</td>
+                  <td>Not implemented</td>
+                  <td>Dependent on stable navigation</td>
+                </tr>
+                <tr>
+                  <td>Spray visualization</td>
+                  <td>Functional water spray</td>
+                  <td>Not integrated</td>
+                  <td>Assembled but not deployed</td>
+                </tr>
+                <tr>
+                  <td>Motor driver</td>
+                  <td>TB6612FNG (PWM)</td>
+                  <td>L298N (digital)</td>
+                  <td>PWM unavailable; coarse motion</td>
+                </tr>
+                <tr>
+                  <td>Heading reference</td>
+                  <td>IMU (MPU6050)</td>
+                  <td>Omitted</td>
+                  <td>Critical absence caused circling</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Trial Data Table (existing) -->
+      <section id="data" class="editorial-section">
+        <div class="content-wrapper">
+          <h2 class="sub-heading centered">Observation Records</h2>
+          <p class="table-caption centered">
+            Single‑Anchor Boundary Test Log (10 trials)
+          </p>
+          <div class="minimal-table-container">
+            <table id="trialTable">
+              <thead>
+                <tr>
+                  <th>Trial</th>
+                  <th>Start (m)</th>
+                  <th>Serial Stop (m)</th>
+                  <th>Horizontal (cm)</th>
+                  <th>Outcome</th>
+                </tr>
+              </thead>
+              <tbody id="trialBody"></tbody>
+            </table>
+          </div>
+          <p class="table-note centered" style="margin-top: 1.5rem">
+            <em
+              >Mean horizontal stop: 73.2 cm · Std Dev: 1.9 cm · Latency ≤125
+              ms</em
+            >
+          </p>
+        </div>
+      </section>
+
+      <!-- Detailed Challenges & Failures (expanded) -->
+      <section id="challenges" class="editorial-section beige-bg">
+        <div class="content-wrapper">
+          <h2 class="sub-heading centered">
+            What Went Wrong — and What We Fixed
+          </h2>
+          <p class="table-caption centered">
+            Integration challenges encountered during development
+          </p>
+
+          <div class="challenges-grid">
+            <!-- Challenge Card: Resolved -->
+            <div class="challenge-card resolved">
+              <div class="challenge-header">
+                <span class="status-badge resolved">Resolved</span>
+                <h3>Short‑Address Ambiguity</h3>
+              </div>
+              <p>
+                All anchors initially appeared as <code>0x82</code> to the tag.
+                This was fixed by modifying the first byte of each anchor's
+                64‑bit address string (e.g., <code>82:00:…:01</code> for Anchor
+                1, <code>83:…</code> for Anchor 2), forcing the library to
+                derive distinct short addresses (0x82–0x85).
+              </p>
+            </div>
+
+            <!-- Challenge Card: Resolved -->
+            <div class="challenge-card resolved">
+              <div class="challenge-header">
+                <span class="status-badge resolved">Resolved</span>
+                <h3>Brownout Resets</h3>
+              </div>
+              <p>
+                The ESP32 rebooted when motors activated due to voltage sag.
+                Powering the control electronics (ESP32 + UWB modules) from a
+                separate USB power bank, isolated from the motor battery,
+                eliminated the issue.
+              </p>
+            </div>
+
+            <!-- Challenge Card: Observed (not critical) -->
+            <div class="challenge-card observed">
+              <div class="challenge-header">
+                <span class="status-badge observed">Observed</span>
+                <h3>Motor Startup Yaw</h3>
+              </div>
+              <p>
+                The right motor consistently started 200–500 ms before the left,
+                causing a slight leftward turn. For the single‑anchor boundary
+                test this was acceptable; however, it would severely impact any
+                navigation task. Firmware compensation was noted but not
+                implemented.
+              </p>
+            </div>
+
+            <!-- Challenge Card: Unresolved (critical) -->
+            <div class="challenge-card unresolved">
+              <div class="challenge-header">
+                <span class="status-badge unresolved">Unresolved</span>
+                <h3>Missing Heading Reference</h3>
+              </div>
+              <p>
+                Without an IMU or compass, the rover had no knowledge of its
+                orientation. Gradient‑descent position estimates could not be
+                transformed into correct motor commands, resulting in persistent
+                circling behavior. <strong>An IMU is essential.</strong>
+              </p>
+            </div>
+
+            <!-- Challenge Card: Unresolved -->
+            <div class="challenge-card unresolved">
+              <div class="challenge-header">
+                <span class="status-badge unresolved">Unresolved</span>
+                <h3>Coarse Motor Control</h3>
+              </div>
+              <p>
+                The L298N driver was operated in digital on/off mode (PWM not
+                implemented). This caused overshoot and instability near
+                waypoints. Smooth acceleration and fine steering require PWM or
+                a more capable motor driver.
+              </p>
+            </div>
+          </div>
+
+          <!-- Deeper dive into navigation failure -->
+          <div class="failure-deep-dive">
+            <h3
+              class="sub-heading"
+              style="font-size: 1.6rem; margin: 4rem 0 2rem"
+            >
+              Why Multi‑Anchor Navigation Failed
+            </h3>
+            <div class="journal-grid">
+              <div class="journal-entry">
+                <h4>No Orientation</h4>
+                <p>
+                  The gradient‑descent algorithm provided only a spatial
+                  coordinate, not a heading vector. Without knowing which way
+                  the rover faced, the direction to the target waypoint could
+                  not be mapped to differential steering commands.
+                </p>
+              </div>
+              <div class="journal-entry">
+                <h4>Anchor Geometry Errors</h4>
+                <p>
+                  Anchor coordinates were measured manually and entered into
+                  firmware. Small errors introduced systematic bias, causing the
+                  gradient to point incorrectly.
+                </p>
+              </div>
+              <div class="journal-entry">
+                <h4>Algorithm Limitations</h4>
+                <p>
+                  The simple gradient descent lacked noise filtering and could
+                  become trapped in local minima, especially with
+                  multipath‑induced distance fluctuations.
+                </p>
+              </div>
+              <div class="journal-entry">
+                <h4>Coarse Actuation</h4>
+                <p>
+                  Digital motor control prevented fine steering adjustments.
+                  Overshoot near waypoints made convergence impossible.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recommendations (expanded and actionable) -->
+      <section id="recommendations" class="editorial-section">
+        <div class="content-wrapper">
+          <h2 class="sub-heading centered">A Guide for Future Researchers</h2>
+          <p class="table-caption centered">
+            Concrete recommendations drawn from this project's setbacks
+          </p>
+
+          <div class="recommendations-list">
+            <div class="rec-item">
+              <div class="rec-number">1</div>
+              <div class="rec-content">
+                <h3>Integrate an IMU (BNO055 recommended)</h3>
+                <p>
+                  The absence of heading data was the single largest barrier to
+                  navigation. The BNO055 provides fused absolute orientation,
+                  reducing calibration effort. Pair with an Extended Kalman
+                  Filter to fuse UWB ranges and odometry.
+                </p>
+              </div>
+            </div>
+            <div class="rec-item">
+              <div class="rec-number">2</div>
+              <div class="rec-content">
+                <h3>Implement PWM Motor Control</h3>
+                <p>
+                  Use the L298N's enable pins with PWM, or switch to a driver
+                  with native PWM support (e.g., TB6612FNG). Variable speed
+                  enables smooth acceleration, deceleration, and fine steering.
+                </p>
+              </div>
+            </div>
+            <div class="rec-item">
+              <div class="rec-number">3</div>
+              <div class="rec-content">
+                <h3>Adopt a Robust Localization Framework</h3>
+                <p>
+                  Replace gradient descent with iterative least‑squares
+                  multilateration. Fuse the resulting position estimates with
+                  IMU/odometry via a Kalman filter for stability and noise
+                  rejection.
+                </p>
+              </div>
+            </div>
+            <div class="rec-item">
+              <div class="rec-number">4</div>
+              <div class="rec-content">
+                <h3>Calibrate Antenna Delays</h3>
+                <p>
+                  DW1000 modules have per‑device antenna delay variations. Run
+                  the auto‑calibration routine in the
+                  <code>jremington</code> library for each anchor–tag pair to
+                  improve absolute ranging accuracy.
+                </p>
+              </div>
+            </div>
+            <div class="rec-item">
+              <div class="rec-number">5</div>
+              <div class="rec-content">
+                <h3>Test Incrementally</h3>
+                <p>
+                  Validate subsystems in isolation: static ranging →
+                  single‑anchor stop → 1D line following → 2D localization →
+                  waypoint navigation → coverage path planning. This isolates
+                  issues early.
+                </p>
+              </div>
+            </div>
+            <div class="rec-item">
+              <div class="rec-number">6</div>
+              <div class="rec-content">
+                <h3>Isolate Power Domains</h3>
+                <p>
+                  Use a separate power source for logic (ESP32 + UWB) and
+                  motors. A 100–470 μF capacitor across the ESP32 power input
+                  can also buffer transient dips.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Closing Remarks -->
+      <section class="editorial-section dark-bg">
+        <div class="content-wrapper">
+          <h2 class="sub-heading">In Summary</h2>
+          <p style="max-width: 700px; margin-bottom: 2rem; font-size: 1.2rem">
+            The core UWB ranging and single‑anchor boundary stop performed
+            flawlessly. The failures in navigation are not fundamental flaws in
+            UWB technology, but rather integration and sensor‑fusion hurdles.
+            With the additions outlined above, a fully autonomous UWB‑guided
+            rover is well within reach.
+          </p>
+          <p style="font-style: italic; opacity: 0.8">
+            — Chapters 4 & 5, UWB Geofencing Thesis
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="editorial-footer">
+      <div class="content-wrapper">
+        <p>&copy; 2026 Research Portfolio. Based on Chapters 4 & 5.</p>
+        <p style="margin-top: 0.5rem; font-size: 0.7rem">
+          Full thesis available upon request.
+        </p>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
